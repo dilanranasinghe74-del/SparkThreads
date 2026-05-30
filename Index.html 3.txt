@@ -1,0 +1,695 @@
+
+js_content = '''/* ============================================
+   SPARKTHREADS - PREMIUM DTF PRINTING
+   Interactive JavaScript
+   ============================================ */
+
+// ============================================
+// DATA
+// ============================================
+const products = [
+    {
+        id: 1,
+        name: "Premium Oversized T-Shirt",
+        price: 2490,
+        originalPrice: 2990,
+        category: "tshirts",
+        image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400&h=400&fit=crop",
+        description: "Premium 240gsm cotton oversized tee with a relaxed fit. Perfect canvas for your custom DTF designs.",
+        badge: "Bestseller"
+    },
+    {
+        id: 2,
+        name: "Classic Polo Shirt",
+        price: 3290,
+        originalPrice: null,
+        category: "tshirts",
+        image: "https://images.unsplash.com/photo-1625910513413-5fc4e5e6727b?w=400&h=400&fit=crop",
+        description: "Elegant polo shirt in premium pique cotton. Ideal for corporate branding and uniform printing.",
+        badge: null
+    },
+    {
+        id: 3,
+        name: "Premium Hoodie",
+        price: 5490,
+        originalPrice: 6490,
+        category: "hoodies",
+        image: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=400&h=400&fit=crop",
+        description: "Heavyweight 400gsm fleece hoodie with kangaroo pocket. Premium base for large-format DTF prints.",
+        badge: "Popular"
+    },
+    {
+        id: 4,
+        name: "Custom DTF Transfer Sheet",
+        price: 890,
+        originalPrice: null,
+        category: "transfers",
+        image: "https://images.unsplash.com/photo-1618354691373-d851c5c3a990?w=400&h=400&fit=crop",
+        description: "A4 size custom DTF transfer sheet. Send us your design and we'll create a ready-to-press transfer.",
+        badge: "New"
+    },
+    {
+        id: 5,
+        name: "Snapback Cap",
+        price: 1890,
+        originalPrice: null,
+        category: "accessories",
+        image: "https://images.unsplash.com/photo-1588850561407-ed78c282e89b?w=400&h=400&fit=crop",
+        description: "Structured 6-panel snapback cap with curved brim. Perfect for embroidered or DTF-printed logos.",
+        badge: null
+    },
+    {
+        id: 6,
+        name: "Corporate Uniform Set",
+        price: 7990,
+        originalPrice: 9990,
+        category: "uniforms",
+        image: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=400&h=400&fit=crop",
+        description: "Complete corporate uniform set including polo and trousers. Custom logo printing included.",
+        badge: "Bundle"
+    }
+];
+
+const portfolioItems = [
+    { id: 1, title: "Streetwear Collection", category: "tshirts", image: "https://images.unsplash.com/photo-1503341504253-dff4815485f1?w=600&h=750&fit=crop" },
+    { id: 2, title: "Team Jersey Design", category: "uniforms", image: "https://images.unsplash.com/photo-1517466787929-bc90951d0974?w=600&h=750&fit=crop" },
+    { id: 3, title: "Hoodie Art Print", category: "hoodies", image: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=600&h=750&fit=crop" },
+    { id: 4, title: "Corporate Branding", category: "uniforms", image: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=600&h=750&fit=crop" },
+    { id: 5, title: "Custom Transfer Work", category: "transfers", image: "https://images.unsplash.com/photo-1618354691373-d851c5c3a990?w=600&h=750&fit=crop" },
+    { id: 6, title: "Fashion Brand Collab", category: "tshirts", image: "https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=600&h=750&fit=crop" },
+    { id: 7, title: "Event Merchandise", category: "tshirts", image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600&h=750&fit=crop" },
+    { id: 8, title: "Winter Collection", category: "hoodies", image: "https://images.unsplash.com/photo-1556906781-9a412961c28c?w=600&h=750&fit=crop" },
+    { id: 9, title: "DTF Detail Shot", category: "transfers", image: "https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?w=600&h=750&fit=crop" }
+];
+
+// ============================================
+// STATE
+// ============================================
+let cart = [];
+let wishlist = [];
+let currentTestimonial = 0;
+let testimonialInterval;
+
+// ============================================
+// DOM ELEMENTS
+// ============================================
+const navbar = document.getElementById('navbar');
+const hamburger = document.getElementById('hamburger');
+const mobileMenu = document.getElementById('mobileMenu');
+const cartBtn = document.getElementById('cartBtn');
+const cartSidebar = document.getElementById('cartSidebar');
+const cartOverlay = document.getElementById('cartOverlay');
+const cartClose = document.getElementById('cartClose');
+const cartItems = document.getElementById('cartItems');
+const cartCount = document.getElementById('cartCount');
+const totalPrice = document.getElementById('totalPrice');
+const wishlistBtn = document.getElementById('wishlistBtn');
+const wishlistCount = document.getElementById('wishlistCount');
+const backToTop = document.getElementById('backToTop');
+const toast = document.getElementById('toast');
+const toastMessage = document.getElementById('toastMessage');
+const modalOverlay = document.getElementById('modalOverlay');
+const quickViewModal = document.getElementById('quickViewModal');
+const modalClose = document.getElementById('modalClose');
+const modalContent = document.getElementById('modalContent');
+
+// ============================================
+// INITIALIZATION
+// ============================================
+document.addEventListener('DOMContentLoaded', () => {
+    renderFeaturedProducts();
+    renderShopProducts();
+    renderPortfolio('all');
+    initTestimonials();
+    initScrollAnimations();
+    initCounterAnimation();
+    initNavigation();
+    initCart();
+    initContactForm();
+    initNewsletterForm();
+    initPortfolioFilter();
+    initSmoothScroll();
+});
+
+// ============================================
+// NAVIGATION
+// ============================================
+function initNavigation() {
+    // Navbar scroll effect
+    window.addEventListener('scroll', () => {
+        if (window.scrollY > 50) {
+            navbar.classList.add('scrolled');
+        } else {
+            navbar.classList.remove('scrolled');
+        }
+        
+        // Back to top button
+        if (window.scrollY > 500) {
+            backToTop.classList.add('show');
+        } else {
+            backToTop.classList.remove('show');
+        }
+        
+        // Active nav link
+        updateActiveNavLink();
+    });
+    
+    // Hamburger menu
+    hamburger.addEventListener('click', () => {
+        hamburger.classList.toggle('active');
+        mobileMenu.classList.toggle('active');
+        document.body.style.overflow = mobileMenu.classList.contains('active') ? 'hidden' : '';
+    });
+    
+    // Close mobile menu on link click
+    document.querySelectorAll('.mobile-link').forEach(link => {
+        link.addEventListener('click', () => {
+            hamburger.classList.remove('active');
+            mobileMenu.classList.remove('active');
+            document.body.style.overflow = '';
+        });
+    });
+    
+    // Back to top
+    backToTop.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+}
+
+function updateActiveNavLink() {
+    const sections = document.querySelectorAll('section[id]');
+    const navLinks = document.querySelectorAll('.nav-link');
+    
+    let current = '';
+    sections.forEach(section => {
+        const sectionTop = section.offsetTop - 100;
+        if (window.scrollY >= sectionTop) {
+            current = section.getAttribute('id');
+        }
+    });
+    
+    navLinks.forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('href') === `#${current}`) {
+            link.classList.add('active');
+        }
+    });
+}
+
+// ============================================
+// SMOOTH SCROLL
+// ============================================
+function initSmoothScroll() {
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function(e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                const offset = 80;
+                const targetPosition = target.getBoundingClientRect().top + window.pageYOffset - offset;
+                window.scrollTo({ top: targetPosition, behavior: 'smooth' });
+            }
+        });
+    });
+}
+
+// ============================================
+// FEATURED PRODUCTS
+// ============================================
+function renderFeaturedProducts() {
+    const container = document.getElementById('featuredProducts');
+    const featured = products.slice(0, 4);
+    
+    container.innerHTML = featured.map(product => createProductCard(product)).join('');
+    
+    // Add event listeners
+    container.querySelectorAll('.add-to-cart').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            const id = parseInt(e.currentTarget.dataset.id);
+            addToCart(id);
+        });
+    });
+    
+    container.querySelectorAll('.quick-view').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            const id = parseInt(e.currentTarget.dataset.id);
+            openQuickView(id);
+        });
+    });
+}
+
+// ============================================
+// SHOP PRODUCTS
+// ============================================
+function renderShopProducts() {
+    const container = document.getElementById('shopGrid');
+    
+    container.innerHTML = products.map(product => createProductCard(product)).join('');
+    
+    // Add event listeners
+    container.querySelectorAll('.add-to-cart').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            const id = parseInt(e.currentTarget.dataset.id);
+            addToCart(id);
+        });
+    });
+    
+    container.querySelectorAll('.quick-view').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            const id = parseInt(e.currentTarget.dataset.id);
+            openQuickView(id);
+        });
+    });
+}
+
+function createProductCard(product) {
+    return `
+        <div class="product-card fade-in">
+            <div class="product-img-wrapper">
+                <img src="${product.image}" alt="${product.name}" class="product-img" loading="lazy">
+                ${product.badge ? `<span class="product-badge">${product.badge}</span>` : ''}
+                <div class="product-actions">
+                    <button class="product-action-btn quick-view" data-id="${product.id}">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        Quick View
+                    </button>
+                    <button class="product-action-btn add-to-cart" data-id="${product.id}">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+                        Add to Cart
+                    </button>
+                </div>
+            </div>
+            <div class="product-info">
+                <h3 class="product-name">${product.name}</h3>
+                <div class="product-price">
+                    LKR ${product.price.toLocaleString()}
+                    ${product.originalPrice ? `<span class="original">LKR ${product.originalPrice.toLocaleString()}</span>` : ''}
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+// ============================================
+// QUICK VIEW MODAL
+// ============================================
+function openQuickView(productId) {
+    const product = products.find(p => p.id === productId);
+    if (!product) return;
+    
+    modalContent.innerHTML = `
+        <img src="${product.image}" alt="${product.name}" class="modal-img">
+        <div class="modal-details">
+            <h3>${product.name}</h3>
+            <div class="modal-price">LKR ${product.price.toLocaleString()}</div>
+            <p class="modal-desc">${product.description}</p>
+            <div class="modal-actions">
+                <button class="btn btn-primary add-to-cart-modal" data-id="${product.id}">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+                    Add to Cart
+                </button>
+                <button class="btn btn-outline add-to-wishlist-modal" data-id="${product.id}">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                    Wishlist
+                </button>
+            </div>
+        </div>
+    `;
+    
+    modalOverlay.classList.add('active');
+    quickViewModal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+    
+    // Modal event listeners
+    modalContent.querySelector('.add-to-cart-modal').addEventListener('click', (e) => {
+        const id = parseInt(e.currentTarget.dataset.id);
+        addToCart(id);
+        closeModal();
+    });
+    
+    modalContent.querySelector('.add-to-wishlist-modal').addEventListener('click', (e) => {
+        const id = parseInt(e.currentTarget.dataset.id);
+        addToWishlist(id);
+    });
+}
+
+function closeModal() {
+    modalOverlay.classList.remove('active');
+    quickViewModal.classList.remove('active');
+    document.body.style.overflow = '';
+}
+
+modalOverlay.addEventListener('click', closeModal);
+modalClose.addEventListener('click', closeModal);
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeModal();
+});
+
+// ============================================
+// CART FUNCTIONALITY
+// ============================================
+function initCart() {
+    cartBtn.addEventListener('click', () => {
+        cartSidebar.classList.add('active');
+        cartOverlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    });
+    
+    cartClose.addEventListener('click', closeCart);
+    cartOverlay.addEventListener('click', closeCart);
+}
+
+function closeCart() {
+    cartSidebar.classList.remove('active');
+    cartOverlay.classList.remove('active');
+    document.body.style.overflow = '';
+}
+
+function addToCart(productId) {
+    const product = products.find(p => p.id === productId);
+    if (!product) return;
+    
+    const existingItem = cart.find(item => item.id === productId);
+    if (existingItem) {
+        existingItem.quantity += 1;
+    } else {
+        cart.push({ ...product, quantity: 1 });
+    }
+    
+    updateCartUI();
+    showToast(`${product.name} added to cart`);
+}
+
+function removeFromCart(productId) {
+    cart = cart.filter(item => item.id !== productId);
+    updateCartUI();
+}
+
+function updateCartQuantity(productId, change) {
+    const item = cart.find(item => item.id === productId);
+    if (!item) return;
+    
+    item.quantity += change;
+    if (item.quantity <= 0) {
+        removeFromCart(productId);
+        return;
+    }
+    
+    updateCartUI();
+}
+
+function updateCartUI() {
+    const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+    const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    
+    cartCount.textContent = totalItems;
+    cartCount.classList.toggle('show', totalItems > 0);
+    totalPrice.textContent = `LKR ${total.toLocaleString()}.00`;
+    
+    if (cart.length === 0) {
+        cartItems.innerHTML = `
+            <div class="cart-empty">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+                <p>Your cart is empty</p>
+            </div>
+        `;
+    } else {
+        cartItems.innerHTML = cart.map(item => `
+            <div class="cart-item">
+                <img src="${item.image}" alt="${item.name}" class="cart-item-img">
+                <div class="cart-item-details">
+                    <div class="cart-item-name">${item.name}</div>
+                    <div class="cart-item-price">LKR ${item.price.toLocaleString()}</div>
+                    <div class="cart-item-qty">
+                        <button class="qty-btn" onclick="updateCartQuantity(${item.id}, -1)">−</button>
+                        <span>${item.quantity}</span>
+                        <button class="qty-btn" onclick="updateCartQuantity(${item.id}, 1)">+</button>
+                    </div>
+                </div>
+                <button class="cart-item-remove" onclick="removeFromCart(${item.id})">Remove</button>
+            </div>
+        `).join('');
+    }
+}
+
+// ============================================
+// WISHLIST
+// ============================================
+function addToWishlist(productId) {
+    const product = products.find(p => p.id === productId);
+    if (!product) return;
+    
+    if (!wishlist.includes(productId)) {
+        wishlist.push(productId);
+        wishlistCount.textContent = wishlist.length;
+        wishlistCount.classList.add('show');
+        showToast(`${product.name} added to wishlist`);
+    } else {
+        showToast(`${product.name} is already in your wishlist`);
+    }
+}
+
+// ============================================
+// PORTFOLIO
+// ============================================
+function initPortfolioFilter() {
+    const filters = document.querySelectorAll('.filter-btn');
+    
+    filters.forEach(btn => {
+        btn.addEventListener('click', () => {
+            filters.forEach(f => f.classList.remove('active'));
+            btn.classList.add('active');
+            renderPortfolio(btn.dataset.filter);
+        });
+    });
+}
+
+function renderPortfolio(filter) {
+    const container = document.getElementById('portfolioGrid');
+    const filtered = filter === 'all' 
+        ? portfolioItems 
+        : portfolioItems.filter(item => item.category === filter);
+    
+    container.innerHTML = filtered.map(item => `
+        <div class="portfolio-item fade-in">
+            <img src="${item.image}" alt="${item.title}" loading="lazy">
+            <div class="portfolio-overlay">
+                <h4>${item.title}</h4>
+                <span>${item.category.charAt(0).toUpperCase() + item.category.slice(1)}</span>
+            </div>
+        </div>
+    `).join('');
+    
+    // Re-trigger fade-in animations
+    setTimeout(() => {
+        container.querySelectorAll('.fade-in').forEach(el => {
+            el.classList.add('visible');
+        });
+    }, 50);
+}
+
+// ============================================
+// TESTIMONIALS
+// ============================================
+function initTestimonials() {
+    const slider = document.getElementById('testimonialsSlider');
+    const dotsContainer = document.getElementById('testimonialDots');
+    const cards = slider.querySelectorAll('.testimonial-card');
+    
+    // Create dots
+    cards.forEach((_, index) => {
+        const dot = document.createElement('div');
+        dot.classList.add('dot');
+        if (index === 0) dot.classList.add('active');
+        dot.addEventListener('click', () => goToTestimonial(index));
+        dotsContainer.appendChild(dot);
+    });
+    
+    // Auto-slide
+    testimonialInterval = setInterval(() => {
+        currentTestimonial = (currentTestimonial + 1) % cards.length;
+        goToTestimonial(currentTestimonial);
+    }, 5000);
+    
+    // Pause on hover
+    slider.addEventListener('mouseenter', () => clearInterval(testimonialInterval));
+    slider.addEventListener('mouseleave', () => {
+        testimonialInterval = setInterval(() => {
+            currentTestimonial = (currentTestimonial + 1) % cards.length;
+            goToTestimonial(currentTestimonial);
+        }, 5000);
+    });
+}
+
+function goToTestimonial(index) {
+    const slider = document.getElementById('testimonialsSlider');
+    const dots = document.querySelectorAll('.dot');
+    const cards = slider.querySelectorAll('.testimonial-card');
+    
+    currentTestimonial = index;
+    
+    const cardWidth = cards[0].offsetWidth + 24; // gap
+    slider.scrollTo({ left: index * cardWidth, behavior: 'smooth' });
+    
+    dots.forEach((dot, i) => {
+        dot.classList.toggle('active', i === index);
+    });
+}
+
+// ============================================
+// SCROLL ANIMATIONS
+// ============================================
+function initScrollAnimations() {
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+            }
+        });
+    }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+    
+    document.querySelectorAll('.fade-in').forEach(el => {
+        observer.observe(el);
+    });
+}
+
+// ============================================
+// COUNTER ANIMATION
+// ============================================
+function initCounterAnimation() {
+    const counters = document.querySelectorAll('.stat-number');
+    let animated = false;
+    
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting && !animated) {
+                animated = true;
+                counters.forEach(counter => {
+                    const target = parseInt(counter.dataset.count);
+                    animateCounter(counter, target);
+                });
+            }
+        });
+    }, { threshold: 0.5 });
+    
+    const statsSection = document.querySelector('.hero-stats');
+    if (statsSection) observer.observe(statsSection);
+}
+
+function animateCounter(element, target) {
+    const duration = 2000;
+    const start = 0;
+    const startTime = performance.now();
+    
+    function update(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        
+        // Easing function (ease-out)
+        const easeOut = 1 - Math.pow(1 - progress, 3);
+        const current = Math.floor(start + (target - start) * easeOut);
+        
+        element.textContent = current.toLocaleString();
+        
+        if (progress < 1) {
+            requestAnimationFrame(update);
+        } else {
+            element.textContent = target.toLocaleString();
+        }
+    }
+    
+    requestAnimationFrame(update);
+}
+
+// ============================================
+// TOAST NOTIFICATION
+// ============================================
+function showToast(message) {
+    toastMessage.textContent = message;
+    toast.classList.add('show');
+    
+    setTimeout(() => {
+        toast.classList.remove('show');
+    }, 3000);
+}
+
+// ============================================
+// CONTACT FORM
+// ============================================
+function initContactForm() {
+    const form = document.getElementById('contactForm');
+    
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        
+        const formData = new FormData(form);
+        const data = Object.fromEntries(formData);
+        
+        // Simulate form submission
+        showToast('Message sent successfully! We will contact you soon.');
+        form.reset();
+    });
+}
+
+// ============================================
+// NEWSLETTER FORM
+// ============================================
+function initNewsletterForm() {
+    const form = document.getElementById('newsletterForm');
+    
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        showToast('Thank you for subscribing to our newsletter!');
+        form.reset();
+    });
+}
+
+// ============================================
+// UTILITY FUNCTIONS
+// ============================================
+function formatPrice(price) {
+    return `LKR ${price.toLocaleString()}.00`;
+}
+
+// ============================================
+// PERFORMANCE: Lazy load images
+// ============================================
+if ('IntersectionObserver' in window) {
+    const imageObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const img = entry.target;
+                if (img.dataset.src) {
+                    img.src = img.dataset.src;
+                    img.removeAttribute('data-src');
+                }
+                imageObserver.unobserve(img);
+            }
+        });
+    });
+    
+    document.querySelectorAll('img[data-src]').forEach(img => {
+        imageObserver.observe(img);
+    });
+}
+
+// ============================================
+// PERFORMANCE: Preload critical resources
+// ============================================
+const preloadLinks = [
+    { rel: 'preload', href: 'https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap', as: 'style' }
+];
+
+preloadLinks.forEach(link => {
+    const el = document.createElement('link');
+    Object.entries(link).forEach(([key, value]) => el.setAttribute(key, value));
+    document.head.appendChild(el);
+});
+'''
+
+# Write JS file
+with open('/mnt/agents/output/script.js', 'w', encoding='utf-8') as f:
+    f.write(js_content)
+
+print("script.js created successfully!")
+print(f"File size: {len(js_content)} characters")
