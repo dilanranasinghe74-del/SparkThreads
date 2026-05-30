@@ -1,0 +1,27 @@
+
+# Verify all files were created and show summary
+import os
+
+files = {
+    'index.html': '/mnt/agents/output/index.html',
+    'style.css': '/mnt/agents/output/style.css',
+    'script.js': '/mnt/agents/output/script.js'
+}
+
+print("=" * 60)
+print("SPARKTHREADS WEBSITE - FILE GENERATION SUMMARY")
+print("=" * 60)
+
+total_size = 0
+for name, path in files.items():
+    size = os.path.getsize(path)
+    total_size += size
+    with open(path, 'r', encoding='utf-8') as f:
+        lines = len(f.readlines())
+    print(f"\n📄 {name}")
+    print(f"   Size: {size:,} bytes ({size/1024:.1f} KB)")
+    print(f"   Lines: {lines:,}")
+
+print(f"\n{'=' * 60}")
+print(f"TOTAL SIZE: {total_size:,} bytes ({total_size/1024:.1f} KB)")
+print(f"{'=' * 60}")
